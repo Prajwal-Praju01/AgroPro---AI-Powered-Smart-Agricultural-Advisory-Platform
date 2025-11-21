@@ -1,0 +1,228 @@
+{% extends 'layout.html' %} {% block body %}
+
+<style>
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+  }
+  .yield-container {
+    padding: 40px 20px;
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .yield-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    padding: 40px;
+    max-width: 900px;
+    width: 100%;
+    animation: zoomIn 0.5s ease-out;
+  }
+  @keyframes zoomIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .yield-icon {
+    font-size: 70px;
+    color: #27ae60;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .yield-title {
+    font-size: 26px;
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 25px;
+    text-align: center;
+  }
+  .yield-main {
+    text-align: center;
+    padding: 30px;
+    background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+    border-radius: 15px;
+    margin: 20px 0;
+  }
+  .yield-value {
+    font-size: 52px;
+    font-weight: bold;
+    color: #27ae60;
+    margin: 10px 0;
+  }
+  .yield-unit {
+    font-size: 20px;
+    color: #2c3e50;
+    font-weight: 600;
+  }
+  .yield-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin: 25px 0;
+  }
+  .yield-metric {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    border-left: 4px solid #27ae60;
+  }
+  .yield-metric-value {
+    font-size: 28px;
+    font-weight: bold;
+    color: #27ae60;
+    margin: 5px 0;
+  }
+  .yield-metric-label {
+    font-size: 14px;
+    color: #7f8c8d;
+    text-transform: uppercase;
+  }
+  .condition-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .condition-item {
+    background: #ecf0f1;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .condition-value {
+    font-size: 22px;
+    font-weight: bold;
+    color: #3498db;
+  }
+  .condition-label {
+    font-size: 13px;
+    color: #7f8c8d;
+    margin-top: 5px;
+  }
+  .revenue-box {
+    background: #fff3cd;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+    border-left: 4px solid #f39c12;
+    text-align: center;
+  }
+  .revenue-value {
+    font-size: 36px;
+    font-weight: bold;
+    color: #d68910;
+  }
+  .action-btns {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+    flex-wrap: wrap;
+  }
+  .btn-custom {
+    padding: 12px 30px;
+    border-radius: 50px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+  .btn-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  }
+</style>
+
+<div class="yield-container">
+  <div class="yield-card">
+    <div class="yield-icon">
+      <i class="fas fa-seedling"></i>
+    </div>
+    <h2 class="yield-title">🌾 Crop Yield Prediction Result</h2>
+    
+    <!-- Main Yield Display -->
+    <div class="yield-main">
+      <div class="yield-value">{{ yield_quintals }}</div>
+      <div class="yield-unit">QUINTALS</div>
+      <p style="color: #27ae60; margin-top: 10px; font-size: 16px;">
+        <i class="fas fa-check-circle"></i> Total Expected Production
+      </p>
+    </div>
+    
+    <!-- Yield in Different Units -->
+    <div class="yield-grid">
+      <div class="yield-metric">
+        <div class="yield-metric-value">{{ yield_kg }}</div>
+        <div class="yield-metric-label">Kilograms</div>
+      </div>
+      <div class="yield-metric">
+        <div class="yield-metric-value">{{ yield_tons }}</div>
+        <div class="yield-metric-label">Metric Tons</div>
+      </div>
+      <div class="yield-metric">
+        <div class="yield-metric-value">{{ per_hectare }}</div>
+        <div class="yield-metric-label">Quintals/Hectare</div>
+      </div>
+    </div>
+    
+    <!-- Farm Conditions -->
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 12px; margin: 20px 0;">
+      <h5 style="color: #2c3e50; margin-bottom: 15px; text-align: center;">
+        <i class="fas fa-cloud-sun"></i> Farm Conditions Used
+      </h5>
+      <div class="condition-grid">
+        <div class="condition-item">
+          <div class="condition-value">{{ area }}</div>
+          <div class="condition-label">Farm Area (Ha)</div>
+        </div>
+        <div class="condition-item">
+          <div class="condition-value">{{ temperature }}°C</div>
+          <div class="condition-label">Temperature</div>
+        </div>
+        <div class="condition-item">
+          <div class="condition-value">{{ humidity }}%</div>
+          <div class="condition-label">Humidity</div>
+        </div>
+        <div class="condition-item">
+          <div class="condition-value">{{ soil_moisture }}%</div>
+          <div class="condition-label">Soil Moisture</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Estimated Revenue -->
+    <div class="revenue-box">
+      <h5 style="color: #d68910; margin-bottom: 10px;">
+        <i class="fas fa-rupee-sign"></i> Estimated Revenue
+      </h5>
+      <div class="revenue-value">₹{{ estimated_revenue }}</div>
+      <p style="color: #856404; margin-top: 10px; font-size: 14px;">
+        Based on average market price of ₹2,000 per quintal
+      </p>
+    </div>
+    
+    <!-- Tips -->
+    <div style="background: #d1f2eb; padding: 18px; border-radius: 10px; margin: 20px 0; border-left: 4px solid #16a085;">
+      <h5 style="color: #16a085; margin-bottom: 10px; font-size: 16px;">
+        <i class="fas fa-lightbulb"></i> Tips for Maximizing Yield
+      </h5>
+      <ul style="color: #2c3e50; margin: 0; padding-left: 25px; line-height: 1.8;">
+        <li>Monitor soil moisture regularly and irrigate as needed</li>
+        <li>Apply fertilizers at the right growth stages</li>
+        <li>Implement integrated pest management practices</li>
+        <li>Ensure proper crop spacing for optimal growth</li>
+      </ul>
+    </div>
+    
+    <div class="action-btns">
+      <a href="{{ url_for('yeild') }}" class="btn btn-warning btn-custom">
+        <i class="fas fa-calculator"></i> Calculate Again
+      </a>
+      <a href="{{ url_for('home') }}" class="btn btn-success btn-custom">
+        <i class="fas fa-home"></i> Back to Home
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

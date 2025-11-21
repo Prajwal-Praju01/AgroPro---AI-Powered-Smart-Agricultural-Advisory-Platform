@@ -1,0 +1,186 @@
+{% extends 'layout.html' %}
+
+{% block body %}
+<div class="container-fluid py-5" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); min-height: 100vh; overflow-y: auto;">
+  <div class="row align-items-start">
+    <div class="col-lg-6 text-center mb-4">
+      <div class="hero-image fade-in">
+        <img
+          src="../static/images/bg1.svg"
+          alt="Fertilizer Advisor"
+          class="img-fluid rounded-4 shadow-lg"
+          style="max-height: 400px; width: auto;"
+        />
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card card-modern shadow-lg" style="max-height: 90vh; overflow-y: auto;">
+        <div class="card-header card-header-modern text-center">
+          <h2 class="mb-0">
+            <i class="fas fa-leaf me-2"></i>
+            Fertilizer Advisor
+          </h2>
+          <p class="mb-0 mt-2 opacity-75">Get personalized fertilizer recommendations</p>
+        </div>
+        <div class="card-body p-4">
+          <form action="{{ url_for('fer_predict')}}" method="post" class="needs-validation" novalidate>
+            <div class="row g-3">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="temp" class="form-label fw-semibold">
+                  <i class="fas fa-thermometer-half text-danger me-1"></i>Temperature (°C)
+                </label>
+                <input
+                  type="number"
+                  class="form-control form-control-modern"
+                  id="temp"
+                  name="temp"
+                  placeholder="Enter temperature"
+                  min="25"
+                  max="38"
+                  value="{{temp}}"
+                  required
+                />
+                <div class="form-text">Range: 25-38°C</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="humid" class="form-label fw-semibold">
+                  <i class="fas fa-tint text-info me-1"></i>Humidity (%)
+                </label>
+                <input
+                  type="number"
+                  class="form-control form-control-modern"
+                  id="humid"
+                  name="humid"
+                  placeholder="Enter humidity"
+                  min="50"
+                  max="72"
+                  value="{{hum}}"
+                  required
+                />
+                <div class="form-text">Range: 50-72%</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="mois" class="form-label fw-semibold">
+                  <i class="fas fa-water text-primary me-1"></i>Soil Moisture
+                </label>
+                <input
+                  type="number"
+                  class="form-control form-control-modern"
+                  id="mois"
+                  name="mois"
+                  placeholder="Enter moisture level"
+                  min="25"
+                  max="65"
+                  value="{{moi}}"
+                  required
+                />
+                <div class="form-text">Range: 25-65</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="soil" class="form-label fw-semibold">
+                  <i class="fas fa-mountain text-warning me-1"></i>Soil Type
+                </label>
+                <select name="soil" id="soil" class="form-select form-control-modern" required>
+                  <option value="">Select Soil Type</option>
+                  <option value="0">Black</option>
+                  <option value="1">Clayey</option>
+                  <option value="2">Loamy</option>
+                  <option value="3">Red</option>
+                  <option value="4">Sandy</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="crop" class="form-label fw-semibold">
+                  <i class="fas fa-seedling text-success me-1"></i>Crop Type
+                </label>
+                <select name="crop" id="crop" class="form-select form-control-modern" required>
+                  <option value="">Select Crop Type</option>
+                  <option value="0">Barley</option>
+                  <option value="1">Cotton</option>
+                  <option value="2">Ground Nuts</option>
+                  <option value="3">Maize</option>
+                  <option value="4">Millets</option>
+                  <option value="5">Oil Seeds</option>
+                  <option value="6">Paddy</option>
+                  <option value="7">Pulses</option>
+                  <option value="8">Sugarcane</option>
+                  <option value="9">Tobacco</option>
+                  <option value="10">Wheat</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="nitro" class="form-label fw-semibold">
+                  <i class="fas fa-flask text-primary me-1"></i>Nitrogen (N)
+                </label>
+                <input
+                  type="number"
+                  class="form-control form-control-modern"
+                  id="nitro"
+                  name="nitro"
+                  placeholder="Enter nitrogen level"
+                  min="4"
+                  max="42"
+                  value="{{n}}"
+                  required
+                />
+                <div class="form-text">Range: 4-42 kg/ha</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="pota" class="form-label fw-semibold">
+                  <i class="fas fa-flask text-success me-1"></i>Potassium (K)
+                </label>
+                <input
+                  type="number"
+                  class="form-control form-control-modern"
+                  id="pota"
+                  name="pota"
+                  placeholder="Enter potassium level"
+                  min="0"
+                  max="19"
+                  value="{{k}}"
+                  required
+                />
+                <div class="form-text">Range: 0-19 kg/ha</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="phos" class="form-label fw-semibold">
+                  <i class="fas fa-flask text-warning me-1"></i>Phosphorous (P)
+                </label>
+                <input
+                  type="number"
+                  class="form-control form-control-modern"
+                  id="phos"
+                  name="phos"
+                  placeholder="Enter phosphorous level"
+                  min="0"
+                  max="45"
+                  value="{{p}}"
+                  required
+                />
+                <div class="form-text">Range: 0-45 kg/ha</div>
+              </div>
+            </div>
+
+            <div class="text-center mt-4">
+              <button
+                type="submit"
+                class="btn btn-primary-modern btn-lg px-5 py-3"
+              >
+                <i class="fas fa-leaf me-2"></i>Get Fertilizer Recommendation
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

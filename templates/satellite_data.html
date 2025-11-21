@@ -1,0 +1,224 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient-dark text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-satellite me-2"></i>
+                        Precision Agriculture & Satellite Data
+                    </h3>
+                    <p class="mb-0 opacity-8">Monitor your fields with satellite technology</p>
+                </div>
+                <div class="card-body">
+                    <!-- Current Data Display -->
+                    {% if data %}
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body text-center">
+                                    <h4>{{ data.ndvi }}</h4>
+                                    <p class="mb-0">NDVI Index</p>
+                                    <small>Vegetation Health</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body text-center">
+                                    <h4>{{ data.soil_moisture }}%</h4>
+                                    <p class="mb-0">Soil Moisture</p>
+                                    <small>Current Level</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body text-center">
+                                    <h4>{{ data.temperature }}°C</h4>
+                                    <p class="mb-0">Temperature</p>
+                                    <small>Surface Temp</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body text-center">
+                                    <h4>{{ data.field_health }}</h4>
+                                    <p class="mb-0">Field Health</p>
+                                    <small>Overall Status</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Field Analysis Form -->
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <div class="card border-primary">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">Analyze Your Field</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form method="POST" action="{{ url_for('satellite_data') }}">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Field Location</label>
+                                                <input type="text" class="form-control" name="location" placeholder="Enter coordinates or address" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Crop Type</label>
+                                                <select class="form-select" name="crop_type" required>
+                                                    <option value="">Select Crop</option>
+                                                    <option value="Rice">Rice</option>
+                                                    <option value="Wheat">Wheat</option>
+                                                    <option value="Corn">Corn</option>
+                                                    <option value="Cotton">Cotton</option>
+                                                    <option value="Sugarcane">Sugarcane</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Analysis Date</label>
+                                                <input type="date" class="form-control" name="date" required>
+                                            </div>
+                                            <div class="col-md-6 d-flex align-items-end">
+                                                <button type="submit" class="btn btn-primary w-100">
+                                                    <i class="fas fa-satellite-dish me-2"></i>Analyze Field
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-dark text-white">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-globe fa-3x mb-3"></i>
+                                    <h5>Satellite Monitoring</h5>
+                                    <p class="mb-0">Real-time field analysis using satellite imagery</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Satellite Features -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="mb-3">Satellite Analysis Features</h5>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <div class="card border-success">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-leaf fa-2x text-success mb-3"></i>
+                                            <h6>NDVI Analysis</h6>
+                                            <p class="text-muted">Monitor vegetation health and growth patterns</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="card border-primary">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-tint fa-2x text-primary mb-3"></i>
+                                            <h6>Soil Moisture</h6>
+                                            <p class="text-muted">Track soil moisture levels for irrigation planning</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="card border-warning">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-thermometer-half fa-2x text-warning mb-3"></i>
+                                            <h6>Temperature Mapping</h6>
+                                            <p class="text-muted">Monitor surface temperature variations</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Historical Data -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card bg-light">
+                                <div class="card-header">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-chart-line text-primary me-2"></i>
+                                        Historical Trends
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6 class="text-success">NDVI Trends (Last 30 Days)</h6>
+                                            <div class="progress mb-2">
+                                                <div class="progress-bar bg-success" style="width: 75%">0.75</div>
+                                            </div>
+                                            <small class="text-muted">Healthy vegetation range: 0.6 - 0.9</small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-primary">Soil Moisture Trends</h6>
+                                            <div class="progress mb-2">
+                                                <div class="progress-bar bg-primary" style="width: 35%">35%</div>
+                                            </div>
+                                            <small class="text-muted">Optimal range: 40% - 60%</small>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-3">
+                                        <div class="col-12">
+                                            <h6 class="text-info">Recommendations</h6>
+                                            <ul class="list-unstyled">
+                                                <li class="mb-1">
+                                                    <i class="fas fa-check text-success me-2"></i>
+                                                    Vegetation health is optimal in most areas
+                                                </li>
+                                                <li class="mb-1">
+                                                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                                    Consider irrigation in the northeast section
+                                                </li>
+                                                <li class="mb-1">
+                                                    <i class="fas fa-info-circle text-info me-2"></i>
+                                                    Monitor for pest activity in coming weeks
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Update Info -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Data Update:</strong> Satellite data is updated every 3-5 days depending on weather conditions and satellite availability.
+                                Last updated: {{ data.last_updated if data else 'N/A' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 15px;
+}
+.bg-gradient-dark {
+    background: linear-gradient(135deg, #343a40, #6c757d);
+}
+.progress {
+    height: 20px;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends 'layout.html' %} {% block body %}
+
+<style>
+  body {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    min-height: 100vh;
+  }
+  .fertilizer-container {
+    padding: 40px 20px;
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fertilizer-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    padding: 40px;
+    max-width: 700px;
+    width: 100%;
+    text-align: center;
+    animation: slideIn 0.5s ease-out;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .fert-icon {
+    font-size: 80px;
+    color: #16a085;
+    margin-bottom: 20px;
+  }
+  .fert-title {
+    font-size: 28px;
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 30px;
+  }
+  .fert-name {
+    font-size: 42px;
+    font-weight: bold;
+    color: #16a085;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 20px 0;
+    padding: 25px;
+    background: linear-gradient(135deg, #e0f7fa 0%, #b2dfdb 100%);
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    border: 3px dashed #16a085;
+  }
+  .fert-info {
+    font-size: 16px;
+    color: #7f8c8d;
+    line-height: 1.8;
+    margin: 25px 0;
+  }
+  .fert-buttons {
+    margin-top: 30px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-fert {
+    padding: 12px 30px;
+    font-size: 16px;
+    border-radius: 50px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+  .btn-fert:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  }
+</style>
+
+<div class="fertilizer-container">
+  <div class="fertilizer-card">
+    <div class="fert-icon">
+      <i class="fas fa-flask"></i>
+    </div>
+    <h2 class="fert-title">🧪 Recommended Fertilizer</h2>
+    <div class="fert-name">{{ res }}</div>
+    
+    <!-- NPK Status Section -->
+    {% if npk_status %}
+    <div style="margin: 25px 0; padding: 20px; background: #f8f9fa; border-radius: 12px;">
+      <h4 style="color: #2c3e50; margin-bottom: 15px; font-size: 18px;">
+        <i class="fas fa-chart-bar"></i> Your Soil Nutrient Analysis
+      </h4>
+      <div style="display: grid; gap: 10px;">
+        {% for status in npk_status %}
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; background: white; border-radius: 8px; border-left: 4px solid 
+        {% if status.color == 'danger' %}#e74c3c
+        {% elif status.color == 'warning' %}#f39c12
+        {% else %}#27ae60{% endif %};">
+          <span style="font-weight: 600; color: #2c3e50;">{{ status.nutrient }}</span>
+          <span style="color: #7f8c8d;">{{ status.value }} kg/ha</span>
+          <span class="badge" style="background: 
+          {% if status.color == 'danger' %}#e74c3c
+          {% elif status.color == 'warning' %}#f39c12
+          {% else %}#27ae60{% endif %}; color: white; padding: 5px 12px; border-radius: 20px;">
+            {{ status.level }}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    
+    <p class="fert-info">
+      <i class="fas fa-check-circle" style="color: #16a085;"></i>
+      This fertilizer recommendation is based on your soil type, crop selection, and nutrient analysis (NPK levels).
+      Apply as per recommended dosage for optimal crop growth.
+    </p>
+    
+    <!-- Dosage Information -->
+    {% if dosage %}
+    <div style="background: #e8f8f5; padding: 18px; border-radius: 10px; margin: 20px 0; border-left: 4px solid #16a085;">
+      <h5 style="color: #16a085; margin-bottom: 10px; font-size: 16px;">
+        <i class="fas fa-weight"></i> Recommended Dosage
+      </h5>
+      <p style="color: #2c3e50; margin: 0; font-size: 15px; line-height: 1.6;">{{ dosage }}</p>
+    </div>
+    {% endif %}
+    
+    <!-- Application Method -->
+    {% if application_tips %}
+    <div style="background: #fef5e7; padding: 18px; border-radius: 10px; margin: 20px 0; border-left: 4px solid #f39c12;">
+      <h5 style="color: #d68910; margin-bottom: 10px; font-size: 16px;">
+        <i class="fas fa-hand-sparkles"></i> Application Method & Timing
+      </h5>
+      <p style="color: #2c3e50; margin: 0; font-size: 15px; line-height: 1.6;">{{ application_tips }}</p>
+    </div>
+    {% endif %}
+    
+    <!-- General Tips -->
+    <div class="fert-info" style="background: #d1f2eb; padding: 15px; border-radius: 10px; margin-top: 20px; border-left: 4px solid #16a085;">
+      <strong>💡 Important Safety Tips:</strong>
+      <ul style="text-align: left; margin: 10px 0; padding-left: 30px; line-height: 1.8;">
+        <li>Wear protective gloves and mask during application</li>
+        <li>Keep fertilizers away from children and animals</li>
+        <li>Store in dry, cool place away from food items</li>
+        <li>Never mix different fertilizers unless recommended</li>
+        <li>Wash hands thoroughly after handling fertilizers</li>
+      </ul>
+    </div>
+    
+    <div class="fert-buttons">
+      <a href="{{ url_for('crop_fer') }}" class="btn btn-warning btn-fert">
+        <i class="fas fa-redo"></i> New Recommendation
+      </a>
+      <a href="{{ url_for('home') }}" class="btn btn-success btn-fert">
+        <i class="fas fa-home"></i> Back to Home
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends 'layout.html' %}
+
+{% block body %}
+<div class="container-fluid py-5" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); min-height: 100vh; overflow-y: auto;">
+  <div class="row align-items-start">
+    <div class="col-lg-6 text-center mb-4">
+      <div class="hero-image fade-in">
+        <img
+          src="../static/images/bg1.svg"
+          alt="Crop Yield Prediction"
+          class="img-fluid rounded-4 shadow-lg"
+          style="max-height: 400px; width: auto;"
+        />
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card card-modern shadow-lg" style="max-height: 90vh; overflow-y: auto;">
+        <div class="card-header card-header-modern text-center">
+          <h2 class="mb-0">
+            <i class="fas fa-chart-line me-2"></i>
+            Crop Yield Prediction
+          </h2>
+          <p class="mb-0 mt-2 opacity-75">Find out the yield of the crop you're growing</p>
+        </div>
+        <div class="card-body p-4">
+          <form method="POST" action="{{ url_for('yeild_predict') }}" class="needs-validation" novalidate>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="season" class="form-label fw-semibold">
+                  <i class="fas fa-calendar text-primary me-1"></i>Season
+                </label>
+                <select name="season" id="season" class="form-select form-control-modern" required>
+                  <option value="">Select Season</option>
+                  <option value="1">Autumn</option>
+                  <option value="2">Kharif</option>
+                  <option value="3">Rabi</option>
+                  <option value="4">Summer</option>
+                  <option value="5">Whole Year</option>
+                  <option value="6">Winter</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="crop" class="form-label fw-semibold">
+                  <i class="fas fa-seedling text-success me-1"></i>Crop
+                </label>
+                <select name="crop" id="crop" class="form-select form-control-modern" required>
+                  <option value="">Select Crop</option>
+                  <option value="1">Apple</option>
+                  <option value="2">Arcanut(Processed)</option>
+                  <option value="3">Arecanut</option>
+                  <option value="4">Arhar/Tur</option>
+                  <option value="5">Ash Gourd</option>
+                  <option value="6">Atcanut(Raw)</option>
+                  <option value="7">Bajra</option>
+                  <option value="8">Banana</option>
+                  <option value="9">Barley</option>
+                  <option value="10">Bean</option>
+                  <option value="20">Cabbage</option>
+                  <option value="30">Coconut</option>
+                  <option value="40">Garlic</option>
+                  <option value="50">Jowar</option>
+                  <option value="60">Maize</option>
+                  <option value="61">Mango</option>
+                  <option value="68">Onion</option>
+                  <option value="80">Paddy</option>
+                  <option value="91">Potato</option>
+                  <option value="99">Rice</option>
+                  <option value="108">Sugarcane</option>
+                  <option value="114">Tomato</option>
+                  <option value="121">Wheat</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="Temperature" class="form-label fw-semibold">
+                  <i class="fas fa-thermometer-half text-danger me-1"></i>Temperature (°C)
+                </label>
+                <input
+                  type="number"
+                  class="form-control form-control-modern"
+                  id="Temperature"
+                  name="Temperature"
+                  value="{{temp}}"
+                  placeholder="Enter temperature"
+                  min="20"
+                  max="40"
+                  required
+                />
+                <div class="form-text">Range: 20-40°C</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="humidity" class="form-label fw-semibold">
+                  <i class="fas fa-tint text-info me-1"></i>Humidity (%)
+                </label>
+                <input
+                  type="number"
+                  class="form-control form-control-modern"
+                  id="humidity"
+                  name="humidity"
+                  value="{{hum}}"
+                  placeholder="Enter humidity"
+                  min="35"
+                  max="60"
+                  required
+                />
+                <div class="form-text">Range: 35-60%</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="soilmoisture" class="form-label fw-semibold">
+                  <i class="fas fa-water text-primary me-1"></i>Soil Moisture
+                </label>
+                <input
+                  type="number"
+                  class="form-control form-control-modern"
+                  id="soilmoisture"
+                  name="soilmoisture"
+                  value="{{moi}}"
+                  placeholder="Enter soil moisture"
+                  min="45"
+                  max="65"
+                  required
+                />
+                <div class="form-text">Range: 45-65</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="area" class="form-label fw-semibold">
+                  <i class="fas fa-ruler-combined text-warning me-1"></i>Area (hectares)
+                </label>
+                <input
+                  type="number"
+                  class="form-control form-control-modern"
+                  id="area"
+                  name="area"
+                  placeholder="Enter area"
+                  min="1"
+                  max="100"
+                  required
+                />
+                <div class="form-text">Range: 1-100 hectares</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="sts" class="form-label fw-semibold">
+                  <i class="fas fa-map-marked-alt text-success me-1"></i>State
+                </label>
+                <select
+                  onchange="print_city1('state', this.selectedIndex);"
+                  id="sts"
+                  name="stt"
+                  class="form-select form-control-modern"
+                  required
+                ></select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="state" class="form-label fw-semibold">
+                  <i class="fas fa-map-marker-alt text-info me-1"></i>District
+                </label>
+                <select
+                  id="state"
+                  class="form-select form-control-modern"
+                  name="city"
+                  required
+                ></select>
+              </div>
+            </div>
+
+            <div class="text-center mt-4">
+              <button
+                type="submit"
+                class="btn btn-primary-modern btn-lg px-5 py-3"
+              >
+                <i class="fas fa-chart-line me-2"></i>Predict Yield
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script language="javascript">
+  print_state1("sts");
+</script>
+{% endblock %}

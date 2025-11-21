@@ -1,0 +1,111 @@
+{% extends 'layout.html' %} {% block body %}
+
+<style>
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+  }
+  .result-container {
+    padding: 40px 20px;
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .result-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    padding: 40px;
+    max-width: 700px;
+    width: 100%;
+    text-align: center;
+    animation: slideUp 0.5s ease-out;
+  }
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .result-icon {
+    font-size: 80px;
+    color: #2ecc71;
+    margin-bottom: 20px;
+  }
+  .result-title {
+    font-size: 28px;
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 30px;
+  }
+  .crop-name {
+    font-size: 48px;
+    font-weight: bold;
+    color: #27ae60;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin: 20px 0;
+    padding: 20px;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+  .result-info {
+    font-size: 16px;
+    color: #7f8c8d;
+    line-height: 1.8;
+    margin: 25px 0;
+  }
+  .action-buttons {
+    margin-top: 30px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-custom {
+    padding: 12px 30px;
+    font-size: 16px;
+    border-radius: 50px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: none;
+  }
+  .btn-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  }
+</style>
+
+<div class="result-container">
+  <div class="result-card">
+    <div class="result-icon">
+      <i class="fas fa-seedling"></i>
+    </div>
+    <h2 class="result-title">🌾 Recommended Crop for Your Farm</h2>
+    <div class="crop-name">{{ prediction }}</div>
+    <p class="result-info">
+      <i class="fas fa-check-circle" style="color: #2ecc71;"></i>
+      Based on your soil nutrients (NPK), pH level, temperature, humidity, and rainfall data,
+      <strong>{{ prediction }}</strong> is the most suitable crop for optimal yield and profitability.
+    </p>
+    <div class="result-info" style="background: #ecf0f1; padding: 15px; border-radius: 10px; margin-top: 20px;">
+      <strong>💡 Tip:</strong> Ensure proper irrigation and follow recommended fertilization schedules for best results.
+    </div>
+    <div class="action-buttons">
+      <a href="{{ url_for('crop_recommend') }}" class="btn btn-warning btn-custom">
+        <i class="fas fa-redo"></i> New Prediction
+      </a>
+      <a href="{{ url_for('home') }}" class="btn btn-success btn-custom">
+        <i class="fas fa-home"></i> Back to Home
+      </a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - AgroPro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('home') }}">
+                <i class="fas fa-seedling text-success me-2" style="font-size: 24px;"></i>
+                <span class="fw-bold" style="font-size: 22px;">AgroPro</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('home') }}">
+                            <i class="fas fa-home me-1"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('pest_management') }}">
+                            <i class="fas fa-bug me-1"></i> Pest Management
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Header -->
+                <div class="text-center mb-4">
+                    <h1 class="display-5 fw-bold text-danger">
+                        <i class="fas fa-bug me-3"></i>Pest & Weed Management
+                    </h1>
+                    <p class="lead text-muted">Upload images of pests or weeds for AI-powered identification and treatment recommendations</p>
+                </div>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Upload Form -->
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-danger text-white">
+                        <h4 class="mb-0"><i class="fas fa-camera me-2"></i>Pest/Weed Detection</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form action="{{ url_for('pest_predict') }}" method="POST" enctype="multipart/form-data">
+                            <div class="mb-4">
+                                <label for="file" class="form-label fw-bold">
+                                    <i class="fas fa-image text-primary me-1"></i>Upload Image
+                                </label>
+                                <input type="file" class="form-control form-control-lg" id="file" name="file" 
+                                       accept="image/*" required>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Supported formats: JPG, PNG, GIF. Max size: 10MB
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <label for="crop_affected" class="form-label fw-bold">
+                                        <i class="fas fa-seedling text-success me-1"></i>Affected Crop (Optional)
+                                    </label>
+                                    <select class="form-select" id="crop_affected" name="crop_affected">
+                                        <option value="">Select Crop</option>
+                                        <option value="rice">Rice</option>
+                                        <option value="wheat">Wheat</option>
+                                        <option value="corn">Corn/Maize</option>
+                                        <option value="cotton">Cotton</option>
+                                        <option value="tomato">Tomato</option>
+                                        <option value="potato">Potato</option>
+                                        <option value="soybean">Soybean</option>
+                                        <option value="sugarcane">Sugarcane</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="severity" class="form-label fw-bold">
+                                        <i class="fas fa-exclamation-triangle text-warning me-1"></i>Severity Level
+                                    </label>
+                                    <select class="form-select" id="severity" name="severity">
+                                        <option value="low">Low</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="high">High</option>
+                                        <option value="severe">Severe</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="description" class="form-label fw-bold">
+                                    <i class="fas fa-comment text-info me-1"></i>Additional Description (Optional)
+                                </label>
+                                <textarea class="form-control" id="description" name="description" rows="3" 
+                                          placeholder="Describe the symptoms, affected area, or any other relevant information..."></textarea>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-danger btn-lg px-5">
+                                    <i class="fas fa-search me-2"></i>Identify Pest/Weed
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Information Cards -->
+                <div class="row mt-5">
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <i class="fas fa-eye fa-3x text-danger mb-3"></i>
+                                <h5>AI Detection</h5>
+                                <p class="text-muted">Advanced AI algorithms identify pests and weeds from images</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <i class="fas fa-prescription-bottle-alt fa-3x text-success mb-3"></i>
+                                <h5>Treatment Plans</h5>
+                                <p class="text-muted">Get specific treatment recommendations for identified pests</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <i class="fas fa-leaf fa-3x text-warning mb-3"></i>
+                                <h5>Organic Solutions</h5>
+                                <p class="text-muted">Eco-friendly and organic pest control methods</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips Section -->
+                <div class="card mt-4 border-0 shadow-sm">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Photography Tips for Better Detection</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Take clear, well-lit photos
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Focus on the affected area
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Include surrounding healthy plants
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Avoid blurry or dark images
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Capture multiple angles if possible
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Show scale with common objects
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Common Pests Preview -->
+                <div class="card mt-4 border-0 shadow-sm">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="fas fa-bug me-2"></i>Common Pests We Can Identify</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-2 col-4 mb-3">
+                                <div class="p-2">
+                                    <i class="fas fa-bug fa-2x text-danger mb-2"></i>
+                                    <small class="d-block">Aphids</small>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-4 mb-3">
+                                <div class="p-2">
+                                    <i class="fas fa-spider fa-2x text-dark mb-2"></i>
+                                    <small class="d-block">Spider Mites</small>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-4 mb-3">
+                                <div class="p-2">
+                                    <i class="fas fa-bug fa-2x text-success mb-2"></i>
+                                    <small class="d-block">Caterpillars</small>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-4 mb-3">
+                                <div class="p-2">
+                                    <i class="fas fa-bug fa-2x text-warning mb-2"></i>
+                                    <small class="d-block">Whiteflies</small>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-4 mb-3">
+                                <div class="p-2">
+                                    <i class="fas fa-bug fa-2x text-info mb-2"></i>
+                                    <small class="d-block">Thrips</small>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-4 mb-3">
+                                <div class="p-2">
+                                    <i class="fas fa-seedling fa-2x text-primary mb-2"></i>
+                                    <small class="d-block">Weeds</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

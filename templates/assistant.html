@@ -1,0 +1,548 @@
+{% extends 'layout.html' %} 
+{% block body %}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+    }
+    
+    .chat-container {
+        max-width: 900px;
+        margin: 30px auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        overflow: hidden;
+        height: calc(100vh - 100px);
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .chat-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 25px;
+        text-align: center;
+    }
+    
+    .chat-header h2 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 600;
+    }
+    
+    .chat-header p {
+        margin: 5px 0 0 0;
+        opacity: 0.9;
+        font-size: 14px;
+    }
+    
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 30px;
+        background: #f7f7f7;
+    }
+    
+    .message {
+        display: flex;
+        margin-bottom: 20px;
+        animation: slideIn 0.3s ease-out;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .message-content {
+        max-width: 70%;
+        padding: 15px 20px;
+        border-radius: 18px;
+        line-height: 1.6;
+        font-size: 15px;
+    }
+    
+    .user-message {
+        justify-content: flex-end;
+    }
+    
+    .user-message .message-content {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-bottom-right-radius: 5px;
+    }
+    
+    .assistant-message {
+        justify-content: flex-start;
+    }
+    
+    .assistant-message .message-content {
+        background: white;
+        color: #333;
+        border-bottom-left-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .quick-answers {
+        padding: 15px 30px;
+        background: white;
+        border-top: 1px solid #e0e0e0;
+    }
+    
+    .quick-answers-title {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 10px;
+        font-weight: 500;
+    }
+    
+    .quick-btn {
+        display: inline-block;
+        background: #f0f0f0;
+        border: none;
+        padding: 8px 15px;
+        margin: 5px;
+        border-radius: 20px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.3s;
+        color: #333;
+    }
+    
+    .quick-btn:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .chat-input-container {
+        padding: 20px 30px;
+        background: white;
+        border-top: 1px solid #e0e0e0;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .chat-input {
+        flex: 1;
+        border: 2px solid #e0e0e0;
+        border-radius: 25px;
+        padding: 12px 20px;
+        font-size: 15px;
+        outline: none;
+        transition: border-color 0.3s;
+    }
+    
+    .chat-input:focus {
+        border-color: #667eea;
+    }
+    
+    .send-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 25px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .send-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .send-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .typing-indicator {
+        display: none;
+        padding: 15px 20px;
+        background: white;
+        border-radius: 18px;
+        width: fit-content;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .typing-indicator span {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #667eea;
+        border-radius: 50%;
+        margin: 0 3px;
+        animation: bounce 1.4s infinite ease-in-out;
+    }
+    
+    .typing-indicator span:nth-child(1) {
+        animation-delay: -0.32s;
+    }
+    
+    .typing-indicator span:nth-child(2) {
+        animation-delay: -0.16s;
+    }
+    
+    @keyframes bounce {
+        0%, 80%, 100% { transform: translateY(0); }
+        40% { transform: translateY(-10px); }
+    }
+    
+    .welcome-message {
+        text-align: center;
+        padding: 40px 20px;
+        color: #666;
+    }
+    
+    .welcome-message h3 {
+        color: #667eea;
+        margin-bottom: 15px;
+    }
+    
+    .welcome-icon {
+        font-size: 60px;
+        margin-bottom: 20px;
+    }
+    
+    .context-panel {
+        background: #f8f9fa;
+        padding: 15px;
+        margin: 10px 30px;
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .context-title {
+        font-weight: 600;
+        color: #667eea;
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+    
+    .context-input-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+    
+    .context-input {
+        flex: 1;
+        min-width: 100px;
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 13px;
+    }
+    
+    .context-btn {
+        background: #667eea;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: all 0.3s;
+    }
+    
+    .context-btn:hover {
+        background: #5568d3;
+    }
+    
+    .clear-context-btn {
+        background: #dc3545;
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+</style>
+
+<div class="chat-container">
+    <!-- Header -->
+    <div class="chat-header">
+        <h2>🌾 {{ t.assistant_title }}</h2>
+        <p>{{ t.assistant_subtitle }}</p>
+    </div>
+    
+    <!-- Messages Area -->
+    <div class="chat-messages" id="chatMessages">
+        <div class="welcome-message">
+            <div class="welcome-icon">🤖</div>
+            <h3>Hello! I'm your Smart Farming Assistant</h3>
+            <p>Ask me questions in plain language, and I'll help you with:</p>
+            <p style="margin-top: 10px;">
+                📊 Crop recommendations • 🌱 Fertilizer advice<br>
+                🔍 Disease identification • 💰 Market prices • 📈 Yield tips
+            </p>
+        </div>
+    </div>
+    
+    <!-- Quick Answers -->
+    <div class="quick-answers">
+        <div class="quick-answers-title">💡 {{ t.quick_questions }}:</div>
+        {% for qa in quick_answers %}
+        <button class="quick-btn" onclick="sendQuickQuestion('{{ qa.question }}')">
+            {{ qa.question }}
+        </button>
+        {% endfor %}
+    </div>
+    
+    <!-- Context Panel for Soil/Crop Data -->
+    <div class="context-panel" id="contextPanel" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="context-title">📊 Optional: Add Soil/Crop Data for Better Answers</div>
+            <button class="context-btn clear-context-btn" onclick="clearContext()">Clear</button>
+        </div>
+        <div class="context-input-group">
+            <input type="number" id="inputN" class="context-input" placeholder="Nitrogen (N)">
+            <input type="number" id="inputP" class="context-input" placeholder="Phosphorus (P)">
+            <input type="number" id="inputK" class="context-input" placeholder="Potassium (K)">
+            <input type="number" id="inputPH" class="context-input" placeholder="pH (6-8)" step="0.1">
+            <input type="number" id="inputTemp" class="context-input" placeholder="Temp (°C)">
+            <input type="number" id="inputHumidity" class="context-input" placeholder="Humidity (%)">
+            <input type="number" id="inputRainfall" class="context-input" placeholder="Rainfall (mm)">
+        </div>
+        <div style="margin-top: 10px; font-size: 12px; color: #666;">
+            💡 Tip: Providing soil data helps me give real ML-powered recommendations!
+        </div>
+    </div>
+    
+    <!-- Input Area -->
+    <div class="chat-input-container">
+        <button class="context-btn" onclick="toggleContext()" style="margin-right: 10px;" title="Add soil/crop data">
+            📊
+        </button>
+        <input 
+            type="text" 
+            id="chatInput" 
+            class="chat-input" 
+            placeholder="{{ t.assistant_placeholder }}"
+            onkeypress="handleKeyPress(event)"
+        >
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+            {{ t.send }}
+        </button>
+    </div>
+</div>
+
+<script>
+const chatMessages = document.getElementById('chatMessages');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+const contextPanel = document.getElementById('contextPanel');
+
+// Focus input on load
+chatInput.focus();
+
+function toggleContext() {
+    contextPanel.style.display = contextPanel.style.display === 'none' ? 'block' : 'none';
+}
+
+function clearContext() {
+    document.getElementById('inputN').value = '';
+    document.getElementById('inputP').value = '';
+    document.getElementById('inputK').value = '';
+    document.getElementById('inputPH').value = '';
+    document.getElementById('inputTemp').value = '';
+    document.getElementById('inputHumidity').value = '';
+    document.getElementById('inputRainfall').value = '';
+}
+
+function getContext() {
+    const context = {};
+    
+    const n = document.getElementById('inputN').value;
+    const p = document.getElementById('inputP').value;
+    const k = document.getElementById('inputK').value;
+    const ph = document.getElementById('inputPH').value;
+    const temp = document.getElementById('inputTemp').value;
+    const humidity = document.getElementById('inputHumidity').value;
+    const rainfall = document.getElementById('inputRainfall').value;
+    
+    if (n) context.N = parseFloat(n);
+    if (p) context.P = parseFloat(p);
+    if (k) context.K = parseFloat(k);
+    if (ph) context.ph = parseFloat(ph);
+    if (temp) context.temperature = parseFloat(temp);
+    if (humidity) context.humidity = parseFloat(humidity);
+    if (rainfall) context.rainfall = parseFloat(rainfall);
+    
+    return context;
+}
+
+function handleKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendMessage();
+    }
+}
+
+function sendQuickQuestion(question) {
+    chatInput.value = question;
+    sendMessage();
+}
+
+function addMessage(text, isUser = false, data = null) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${isUser ? 'user-message' : 'assistant-message'}`;
+    
+    const contentDiv = document.createElement('div');
+    contentDiv.className = 'message-content';
+    
+    // Format response with proper line breaks and styling
+    contentDiv.innerHTML = formatMessage(text);
+    
+    // If there's data, show it in a nice format
+    if (data && !isUser) {
+        const dataDiv = document.createElement('div');
+        dataDiv.style.marginTop = '10px';
+        dataDiv.style.padding = '10px';
+        dataDiv.style.background = '#f0f0f0';
+        dataDiv.style.borderRadius = '8px';
+        dataDiv.style.fontSize = '13px';
+        
+        if (data.crop) {
+            dataDiv.innerHTML = `<strong>🌾 Predicted Crop:</strong> ${data.crop}`;
+        } else if (data.yield) {
+            dataDiv.innerHTML = `<strong>📊 Estimated Yield:</strong> ${data.yield} tons`;
+        } else if (data.price) {
+            dataDiv.innerHTML = `<strong>💰 Price:</strong> ₹${data.price}/quintal`;
+        }
+        
+        contentDiv.appendChild(dataDiv);
+    }
+    
+    messageDiv.appendChild(contentDiv);
+    chatMessages.appendChild(messageDiv);
+    
+    // Scroll to bottom
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function formatMessage(text) {
+    // Convert markdown-style formatting to HTML
+    return text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')  // Bold
+        .replace(/📋|🌱|🔍|💰|📈|☀️|✓|✗|🌾|📊|💵|🔬|🌤️|👋|⚠️|✅|🔵|🔴|🟢|🟣|📸|📏|📍|🌱/g, '<span style="font-size: 18px;">$&</span>')  // Make emojis bigger
+        .replace(/\n/g, '<br>');  // Line breaks
+}
+
+function showTyping() {
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'message assistant-message';
+    typingDiv.id = 'typingIndicator';
+    
+    const indicator = document.createElement('div');
+    indicator.className = 'typing-indicator';
+    indicator.style.display = 'block';
+    indicator.innerHTML = '<span></span><span></span><span></span>';
+    
+    typingDiv.appendChild(indicator);
+    chatMessages.appendChild(typingDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function hideTyping() {
+    const typingIndicator = document.getElementById('typingIndicator');
+    if (typingIndicator) {
+        typingIndicator.remove();
+    }
+}
+
+async function sendMessage() {
+    const query = chatInput.value.trim();
+    
+    if (!query) {
+        return;
+    }
+    
+    // Get context data if provided
+    const context = getContext();
+    
+    // Add user message
+    addMessage(query, true);
+    chatInput.value = '';
+    
+    // Disable input
+    chatInput.disabled = true;
+    sendBtn.disabled = true;
+    
+    // Show typing indicator
+    showTyping();
+    
+    try {
+        const response = await fetch('/assistant/ask', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ 
+                query: query,
+                context: context  // Send context with query
+            })
+        });
+        
+        const data = await response.json();
+        
+        // Hide typing indicator
+        hideTyping();
+        
+        if (data.success) {
+            addMessage(data.response, false, data.data);
+            
+            // If action is redirect, show helpful message
+            if (data.action === 'redirect_to_tool') {
+                setTimeout(() => {
+                    addMessage('💡 You can find these tools in the navigation menu above!', false);
+                }, 1000);
+            }
+        } else {
+            addMessage(data.response || 'Sorry, I encountered an error. Please try again.', false);
+        }
+    } catch (error) {
+        hideTyping();
+        addMessage('Sorry, I could not connect to the server. Please check your connection and try again.', false);
+        console.error('Error:', error);
+    } finally {
+        // Re-enable input
+        chatInput.disabled = false;
+        sendBtn.disabled = false;
+        chatInput.focus();
+    }
+}
+
+// Remove welcome message on first interaction
+let firstMessage = true;
+chatInput.addEventListener('focus', () => {
+    if (firstMessage) {
+        const welcome = document.querySelector('.welcome-message');
+        if (welcome) {
+            welcome.style.display = 'none';
+        }
+        firstMessage = false;
+    }
+});
+
+// Show context panel hint after a few seconds
+setTimeout(() => {
+    if (firstMessage) {
+        const hint = document.createElement('div');
+        hint.style.cssText = 'text-align: center; padding: 10px; color: #667eea; font-size: 13px; animation: slideIn 0.3s;';
+        hint.innerHTML = '💡 Tip: Click 📊 button to add your soil data for accurate ML predictions!';
+        chatMessages.appendChild(hint);
+    }
+}, 3000);
+</script>
+
+{% endblock %}
