@@ -29,12 +29,10 @@ from PIL import Image
 # from utils.model import ResNet9
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
 
 import requests
 from bs4 import BeautifulSoup
 import base64
-import requests
 import sqlite3
 
 from warnings import filterwarnings
